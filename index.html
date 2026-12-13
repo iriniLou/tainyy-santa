@@ -94,17 +94,25 @@ h1{color:var(--cream);text-align:center;font-size:clamp(44px,12vw,64px);margin:8
 /* gifts */
 .gifts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
 .gift{background:none;border:0;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;color:var(--ink);font:700 15px "Nunito"}
-.box{width:110px;height:100px;position:relative;margin-top:26px}
-.box .base{position:absolute;bottom:0;left:6px;right:6px;height:72px;background:var(--red);border-radius:6px;box-shadow:inset 0 -8px 0 #0002}
-.box .lid{position:absolute;top:8px;left:0;right:0;height:24px;background:#d9414b;border-radius:6px;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s;box-shadow:0 3px 0 #0002}
-.box .rib{position:absolute;left:50%;width:16px;margin-left:-8px;top:8px;bottom:0;background:var(--gold)}
-.box .bow{position:absolute;top:-14px;left:50%;margin-left:-22px;width:44px;height:24px;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .6s}
-.box .bow:before,.box .bow:after{content:"";position:absolute;top:0;width:22px;height:20px;border:5px solid var(--gold);border-radius:50% 50% 50% 50%}
+.box{width:110px;height:100px;position:relative;margin-top:48px}
+.box .base{position:absolute;bottom:0;left:6px;right:6px;height:72px;background:var(--red);border-radius:4px 4px 8px 8px;box-shadow:inset 0 -8px 0 #0002;overflow:hidden}
+.box .base:before{content:"";position:absolute;left:0;right:0;top:0;height:0;background:#6e1820;transition:height .4s}
+.box .rib{position:absolute;left:50%;width:16px;margin-left:-8px;top:0;bottom:0;background:var(--gold)}
+.box .lid{position:absolute;top:8px;left:0;right:0;height:24px;background:#d9414b;border-radius:6px;box-shadow:0 3px 0 #0002;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.3,1.5,.5,1);z-index:2}
+.box .lid .lrib{position:absolute;left:50%;width:16px;margin-left:-8px;top:0;bottom:0;background:#f0c65e}
+.box .bow{position:absolute;top:-22px;left:50%;margin-left:-22px;width:44px;height:24px}
+.box .bow:before,.box .bow:after{content:"";position:absolute;top:0;width:22px;height:20px;border:5px solid var(--gold);border-radius:50%}
 .box .bow:before{left:-2px;transform:rotate(-20deg)}.box .bow:after{right:-2px;transform:rotate(20deg)}
+.box .spark{position:absolute;left:50%;top:24px;font-size:22px;opacity:0;pointer-events:none;transform:translate(-50%,0) scale(.4)}
 .gift:not(.open) .box{animation:wiggle 2.4s ease-in-out infinite}
 .gift:nth-child(2):not(.open) .box{animation-delay:-1.2s}
 @keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
-.gift.open .lid,.gift.open .bow{transform:translateY(-40px) rotate(-18deg);opacity:0}
+.gift.open .base:before{height:12px}
+.gift.open .lid{transform:translate(-6px,-30px) rotate(-12deg);animation:bob 2.8s ease-in-out .7s infinite}
+@keyframes bob{0%,100%{transform:translate(-6px,-30px) rotate(-12deg)}50%{transform:translate(-6px,-36px) rotate(-8deg)}}
+.gift.open .spark{animation:spark 2.6s ease-in-out infinite}
+.gift.open .spark.s2{animation-delay:-.9s;margin-left:-26px}.gift.open .spark.s3{animation-delay:-1.7s;margin-left:24px}
+@keyframes spark{0%{opacity:0;transform:translate(-50%,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.1)}}
 .gift .who{margin-top:10px;min-height:44px;text-align:center}
 .gift .who b{display:block;font-family:"Marck Script",cursive;font-weight:400;font-size:30px;color:var(--red);line-height:1}
 .gift.open .who b{animation:pop .5s ease}
@@ -447,7 +455,7 @@ function renderRoom(){
   $("gifts").innerHTML = wards.map((w,n) => {
     const o = opened[n], q = PEOPLE[w];
     return `<button class="gift ${o?"open":""}" data-n="${n}">
-      <div class="box"><div class="base"></div><div class="rib"></div><div class="lid"></div><div class="bow"></div></div>
+      <div class="box"><div class="spark">✨</div><div class="spark s2">⭐</div><div class="spark s3">✨</div><div class="base"><div class="rib"></div></div><div class="lid"><div class="lrib"></div><div class="bow"></div></div></div>
       <div class="who">${o ? `<b>${esc(q.name)}</b>` : "Нажми,<br>чтобы открыть"}</div></button>`;
   }).join("");
   $("gifts").querySelectorAll(".gift").forEach(g => g.onclick = () => {
