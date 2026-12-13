@@ -133,6 +133,7 @@ h1{color:var(--cream);text-align:center;font-size:clamp(44px,12vw,64px);margin:8
 .wishes li .t{flex:1}
 .wishes li a{color:var(--red);font-weight:700}
 .wishes li .del{background:none;border:0;color:#b9a99f;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.no{background:#fde8e8;border:1.5px solid #f3c3c3;color:#7a1f26;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;white-space:pre-wrap;word-break:break-word}
 .note{background:#fff6d9;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;white-space:pre-wrap;word-break:break-word}
 .empty{color:var(--muted);font-size:14px;margin:6px 0}
 .form{margin-top:12px;display:grid;gap:8px}
@@ -212,13 +213,17 @@ h1{color:var(--cream);text-align:center;font-size:clamp(44px,12vw,64px);margin:8
       </div>
       <div class="lbl">Подсказки для Санты</div>
       <div class="form">
-        <textarea id="w-note" maxlength="1500" placeholder="Размер, любимые цвета, что точно НЕ дарить, аллергии… (по желанию)"></textarea>
+        <textarea id="w-note" maxlength="1500" placeholder="Размер, любимые цвета, что коллекционирую… (по желанию)"></textarea>
+      </div>
+      <div class="lbl">🚫 Что точно НЕ дарить</div>
+      <div class="form">
+        <textarea id="w-no" maxlength="1500" placeholder="Например: косметику, сладкое (аллергия), ещё одну кружку 🙈 (по желанию)"></textarea>
         <button class="btn ghost" id="w-note-save">Сохранить подсказки</button>
       </div>
       <div class="status" id="status"></div>
       <div class="warn" id="local-warn" hidden>Пока хотелки сохраняются только на этом устройстве — общее хранилище ещё не подключено.</div>
     </div>
-    <p class="secret">А тебе готовят подарки <b>двое</b> тайных Сант 🎅🎅<br>Кто — узнаешь на празднике!</p>
+    <p class="secret">А тебе готовят подарки <b>двое</b> тайных&nbsp;Сант&nbsp;🎅🎅<br>Кто — узнаешь на празднике!</p>
     <p style="text-align:center"><button class="link" id="redo">пройти тест ещё раз</button> · <button class="link" id="logout">это не я</button></p>
   </section>
 </main>
@@ -294,7 +299,7 @@ const LS = {
   del(k){ try{ localStorage.removeItem("santa."+k); }catch(e){} }
 };
 let DATA = LS.get("cache", {});
-const blank = () => ({items:[], note:"", type:""});
+const blank = () => ({items:[], note:"", no:"", type:""});
 const dataOf = id => Object.assign(blank(), DATA[id] || {});
 
 async function pull(){
@@ -476,6 +481,7 @@ function renderRoom(){
     const d2 = dataOf(me); d2.items.splice(+b.dataset.k, 1); push(me, d2); renderRoom();
   });
   if (document.activeElement !== $("w-note")) $("w-note").value = d.note || "";
+  if (document.activeElement !== $("w-no")) $("w-no").value = d.no || "";
   $("local-warn").hidden = !!API;
 }
 function itemHtml(it){
@@ -489,6 +495,7 @@ function wardHtml(w){
     <a class="mainlink" href="${esc(q.url)}" target="_blank" rel="noopener">🎁 <span>${esc(q.label)}</span> ↗</a>
     ${d.items.length ? `<div class="lbl" style="margin-top:6px">Дописала ещё</div><ul class="wishes">${d.items.map(it => `<li><span class="t">${itemHtml(it)}</span></li>`).join("")}</ul>` : `<p class="empty">Пока ничего не дописала — смотри основной вишлист.</p>`}
     ${d.note ? `<div class="lbl" style="margin-top:8px">Подсказки</div><div class="note">${esc(d.note)}</div>` : ""}
+    ${d.no ? `<div class="lbl" style="margin-top:8px;color:#a82430">🚫 Точно не дарить</div><div class="no">${esc(d.no)}</div>` : ""}
   </div>`;
 }
 $("w-add").onclick = () => {
@@ -500,7 +507,7 @@ $("w-add").onclick = () => {
 };
 $("w-text").addEventListener("keydown", e => { if (e.key === "Enter") $("w-add").click(); });
 $("w-url").addEventListener("keydown", e => { if (e.key === "Enter") $("w-add").click(); });
-$("w-note-save").onclick = () => { const d = dataOf(me); d.note = $("w-note").value.trim(); push(me, d); };
+$("w-note-save").onclick = () => { const d = dataOf(me); d.note = $("w-note").value.trim(); d.no = $("w-no").value.trim(); push(me, d); };
 $("redo").onclick = () => startQuiz();
 $("logout").onclick = () => { LS.del("me"); me = null; show("home"); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden && me) pull(); });
